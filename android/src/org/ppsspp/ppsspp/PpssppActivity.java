@@ -104,6 +104,7 @@ public class PpssppActivity extends AppCompatActivity implements SensorEventList
 
 	// The surface we hand to the native render loop thread, for both OpenGL and Vulkan.
 	private NativeSurfaceView mSurfaceView;
+	private FmWebViewOverlay fmOverlay;
 	// Which bars updateSystemUiVisibility hid. Before Android 11, the insets don't tell us: decorFitsSystemWindows(false)
 	// sets LAYOUT_STABLE, so they keep the space of hidden bars.
 	private boolean statusBarsHidden = false;
@@ -834,7 +835,8 @@ public class PpssppActivity extends AppCompatActivity implements SensorEventList
 		mSurfaceView = new NativeSurfaceView(this);
 		surfaceManager.setSurfaceView(mSurfaceView);
 		setInsetsListener(mSurfaceView);
-		setContentView(mSurfaceView);
+		fmOverlay = new FmWebViewOverlay(this, mSurfaceView);
+		setContentView(fmOverlay.getRootView());
 
 		// The render loop thread will be started once we get a surface.
 
@@ -851,6 +853,9 @@ public class PpssppActivity extends AppCompatActivity implements SensorEventList
 			// if we want to implement our own back previews.
 			@Override
 			public void handleOnBackPressed() {
+				if (fmOverlay != null && fmOverlay.handleBackPressed()) {
+					return;
+				}
 				if (NativeApp.isAtTopLevel()) {
 					// Pass through to normal logic, allowing backing out of the main screen.
 					// The setEnabled dance seems to be the normal way of handling this, to avoid recursive loops.
